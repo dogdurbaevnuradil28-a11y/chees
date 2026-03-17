@@ -1,0 +1,551 @@
+/* === ПЕРЕМЕННЫЕ === */
+:root {
+  --bg-color: #050505;
+  --board-dark: #1a1a2e;
+  --board-light: #252540;
+  --piece1: #00f3ff;
+  --piece2: #ff00ff;
+  --accent: #00f3ff;
+  --text-color: #ffffff;
+  --font-main: 'Courier New', Courier, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* === КОНТЕЙНЕР === */
+.app-container {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: 100vh;
+  align-items: flex-start;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+/* === ЗАГОЛОВОК === */
+.header {
+  text-align: center;
+  width: 100%;
+}
+
+.title {
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, var(--piece1), var(--piece2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+  letter-spacing: 5px;
+  margin-bottom: 10px;
+}
+
+.stats-display {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  font-size: 1.1rem;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  flex-wrap: wrap;
+}
+
+/* === ПАНЕЛЬ УПРАВЛЕНИЯ === */
+.controls-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: center;
+  width: 100%;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+}
+
+.control-group label {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.control-btn, .control-select {
+  padding: 8px 16px;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.control-btn:hover {
+  background: var(--accent);
+  color: black;
+  box-shadow: 0 0 15px var(--accent);
+}
+
+.control-select {
+  min-width: 120px;
+}
+
+.control-select option {
+  background: var(--bg-color);
+  color: white;
+}
+
+/* === ТАЙМЕРЫ === */
+.timers {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 600px;
+  gap: 10px;
+}
+
+.timer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  transition: all 0.3s;
+}
+
+.timer.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+}
+
+.timer .time {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.timer .time.danger {
+  color: #ff073a;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* === ДОСКА - ИСПРАВЛЕНО! === */
+.board-wrapper {
+  position: relative;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 60px);
+  grid-template-rows: repeat(8, 60px);
+  border: 5px solid #333;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.square {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  transition: all 0.2s;
+}
+
+.square.light {
+  background-color: var(--board-light);
+}
+
+.square.dark {
+  background-color: var(--board-dark);
+}
+
+.square.selected {
+  background-color: rgba(255, 255, 0, 0.4) !important;
+  box-shadow: inset 0 0 20px yellow;
+}
+
+.square.possible-move::after {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background-color: #00ff41;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #00ff41;
+}
+
+.square.possible-capture {
+  background-color: rgba(255, 7, 58, 0.4) !important;
+  box-shadow: inset 0 0 20px #ff073a;
+}
+
+.square.last-move {
+  box-shadow: inset 0 0 25px rgba(255, 215, 0, 0.7);
+  border: 3px solid gold;
+}
+
+/* === КООРДИНАТЫ === */
+.coordinate {
+  position: absolute;
+  font-size: 0.6rem;
+  opacity: 0.6;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.coordinate.rank {
+  left: 2px;
+  top: 2px;
+}
+
+.coordinate.file {
+  right: 2px;
+  bottom: 2px;
+}
+
+/* === ФИГУРЫ === */
+.piece {
+  font-size: 45px;
+  z-index: 2;
+  transition: transform 0.2s ease;
+  color: var(--piece-color);
+  text-shadow: 0 0 10px var(--piece-color), 0 0 20px var(--piece-color);
+  line-height: 1;
+}
+
+.piece:hover {
+  transform: scale(1.15);
+}
+
+.piece.white {
+  --piece-color: var(--piece1);
+}
+
+.piece.black {
+  --piece-color: var(--piece2);
+}
+
+/* === МОДАЛКА ПРЕВРАЩЕНИЯ === */
+.promotion-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  border-radius: 5px;
+}
+
+.promotion-content {
+  background: var(--bg-color);
+  padding: 30px;
+  border-radius: 15px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 30px var(--accent);
+}
+
+.promotion-content h3 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: var(--accent);
+}
+
+.promotion-pieces {
+  display: flex;
+  gap: 15px;
+}
+
+.promotion-btn {
+  font-size: 3rem;
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid var(--piece-color);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: var(--piece-color);
+  text-shadow: 0 0 10px var(--piece-color);
+  line-height: 1;
+}
+
+.promotion-btn:hover {
+  background: var(--piece-color);
+  color: black;
+  transform: scale(1.1);
+  box-shadow: 0 0 20px var(--piece-color);
+}
+
+/* === СТАТУС ИГРЫ === */
+.game-over-message {
+  font-size: 1.5rem;
+  color: #ff073a;
+  text-shadow: 0 0 20px #ff073a;
+  animation: pulse 1s infinite;
+  padding: 20px;
+  background: rgba(255, 7, 58, 0.2);
+  border-radius: 10px;
+  border: 2px solid #ff073a;
+  text-align: center;
+  max-width: 600px;
+}
+
+/* === КНОПКИ ДЕЙСТВИЙ === */
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  width: 100%;
+  max-width: 600px;
+}
+
+.action-btn {
+  padding: 12px 25px;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: black;
+  box-shadow: 0 0 20px var(--accent);
+  transform: translateY(-2px);
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn.undo { border-color: #ffa500; }
+.action-btn.undo:hover:not(:disabled) { background: #ffa500; }
+
+.action-btn.restart { border-color: #00ff41; }
+.action-btn.restart:hover:not(:disabled) { background: #00ff41; }
+
+.action-btn.save { border-color: #00d4ff; }
+.action-btn.save:hover:not(:disabled) { background: #00d4ff; }
+
+.action-btn.load { border-color: #ff00ff; }
+.action-btn.load:hover:not(:disabled) { background: #ff00ff; }
+
+/* === ПОДСКАЗКА === */
+.hint {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  font-style: italic;
+  text-align: center;
+  max-width: 600px;
+}
+
+/* === ИСТОРИЯ ХОДОВ === */
+.history-panel {
+  width: 300px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  height: fit-content;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.history-panel h3 {
+  margin-bottom: 15px;
+  color: var(--accent);
+  text-align: center;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 10px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.empty-history {
+  text-align: center;
+  opacity: 0.5;
+  padding: 20px;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 5px;
+  gap: 10px;
+}
+
+.move-number {
+  font-weight: bold;
+  color: var(--accent);
+  min-width: 30px;
+}
+
+.move {
+  flex: 1;
+  padding: 5px 10px;
+  border-radius: 3px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.white-move {
+  background: rgba(0, 243, 255, 0.2);
+  color: var(--piece1);
+}
+
+.black-move {
+  background: rgba(255, 0, 255, 0.2);
+  color: var(--piece2);
+}
+
+/* === АДАПТИВ ДЛЯ МОБИЛЬНЫХ === */
+@media (max-width: 1000px) {
+  .app-container {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .history-panel {
+    width: 100%;
+    max-width: 600px;
+    max-height: 300px;
+  }
+  
+  .title {
+    font-size: 1.8rem;
+  }
+  
+  .controls-panel {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .board {
+    grid-template-columns: repeat(8, 45px);
+    grid-template-rows: repeat(8, 45px);
+  }
+  
+  .square {
+    width: 45px;
+    height: 45px;
+  }
+  
+  .piece {
+    font-size: 35px;
+  }
+}
+
+@media (max-width: 500px) {
+  .board {
+    grid-template-columns: repeat(8, 35px);
+    grid-template-rows: repeat(8, 35px);
+  }
+  
+  .square {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .piece {
+    font-size: 28px;
+  }
+  
+  .title {
+    font-size: 1.5rem;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .action-btn {
+    width: 100%;
+    max-width: 250px;
+  }
+}
+
+/* === СКРОЛЛБАР === */
+.history-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.history-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.history-list::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.history-list::-webkit-scrollbar-thumb:hover {
+  background: white;
+}
